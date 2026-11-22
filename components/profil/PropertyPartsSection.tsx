@@ -16,6 +16,7 @@ import {
   updatePropertyPartAction,
 } from "@/app/profil/actions";
 import { subscribeOpenPropertyPart } from "@/components/profil/OpenPartButton";
+import { MIN_BUILD_YEAR } from "@/lib/build-year";
 import { isSnoozeActive } from "@/lib/properties/get-component-status";
 import type {
   PropertyBuildingView,
@@ -405,7 +406,7 @@ function BuildingMetaForm({
           type="number"
           name="build_year"
           className="analyse-form-input"
-          min={1800}
+          min={MIN_BUILD_YEAR}
           max={2100}
           disabled={pending}
           defaultValue={building.buildYear ?? ""}
@@ -577,7 +578,7 @@ function AddBuildingForm({ propertyId }: { propertyId: string }) {
             type="number"
             name="build_year"
             className="analyse-form-input"
-            min={1800}
+            min={MIN_BUILD_YEAR}
             max={2100}
             disabled={pending}
             placeholder="t.ex. 2012"

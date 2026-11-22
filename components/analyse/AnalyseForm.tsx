@@ -11,6 +11,7 @@ import {
 } from "@/lib/analyse/looks-like-listing-url";
 import type { AnalysisResult } from "@/lib/analyse/parse-analysis-json";
 import { track } from "@/lib/analytics";
+import { MIN_BUILD_YEAR } from "@/lib/build-year";
 
 const PROPERTY_TYPES = ["Villa", "Kedjehus", "Radhus", "Fritidshus"] as const;
 
@@ -139,7 +140,7 @@ export function AnalyseForm({ utm }: { utm?: AnalyseUtm }) {
     if (!addressTrim || addressTrim.length < 5) {
       nextFieldErr.address = ERR_ADDRESS_MIN;
     }
-    if (!Number.isFinite(year) || year < 1800 || year > 2026) {
+    if (!Number.isFinite(year) || year < MIN_BUILD_YEAR || year > 2026) {
       nextFieldErr.buildYear = ERR_BUILD_YEAR_RANGE;
     }
     if (looksLikeListingUrl(adTrim)) {
@@ -325,7 +326,7 @@ export function AnalyseForm({ utm }: { utm?: AnalyseUtm }) {
               name="buildYear"
               type="number"
               inputMode="numeric"
-              min={1800}
+              min={MIN_BUILD_YEAR}
               max={2026}
               required
               className="analyse-form-input"

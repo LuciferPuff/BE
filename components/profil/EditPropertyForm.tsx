@@ -8,6 +8,7 @@ import {
 } from "@/app/profil/actions";
 import { MunicipalitySelect } from "@/components/profil/MunicipalitySelect";
 import type { PropertyEditData } from "@/lib/properties/get-property-for-edit";
+import { MIN_BUILD_YEAR } from "@/lib/build-year";
 import { PROPERTY_TYPES, propertyTypeLabel } from "@/lib/properties/labels";
 
 const initialState: PropertyFormState = {};
@@ -137,7 +138,7 @@ export function EditPropertyForm({ property }: Props) {
             name="construction_year"
             type="number"
             inputMode="numeric"
-            min={1800}
+            min={MIN_BUILD_YEAR}
             max={new Date().getFullYear() + 1}
             className="analyse-form-input"
             placeholder="t.ex. 1975"

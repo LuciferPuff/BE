@@ -18,6 +18,7 @@ import {
   looksLikeListingUrl,
 } from "@/lib/analyse/looks-like-listing-url";
 import { consumeAnalyseRateSlot } from "@/lib/analyse/rate-limit-ip";
+import { MIN_BUILD_YEAR } from "@/lib/build-year";
 import { createAnalysisEmailToken } from "@/lib/analyses/email-token";
 import {
   ANON_ANALYSIS_COOKIE,
@@ -298,7 +299,7 @@ export async function POST(request: NextRequest) {
   }
   if (
     !Number.isFinite(buildYear) ||
-    buildYear < 1800 ||
+    buildYear < MIN_BUILD_YEAR ||
     buildYear > 2026
   ) {
     return NextResponse.json(

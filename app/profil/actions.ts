@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { getSessionUser } from "@/lib/auth/get-session-user";
+import { MIN_BUILD_YEAR } from "@/lib/build-year";
 import { parseSwedishMunicipality } from "@/lib/geo/swedish-municipalities";
 import {
   isOwnershipStatus,
@@ -151,7 +152,7 @@ function parsePropertyFields(formData: FormData): {
   if (yearRaw) {
     const year = Number.parseInt(yearRaw, 10);
     const maxYear = new Date().getFullYear() + 1;
-    if (!Number.isFinite(year) || year < 1800 || year > maxYear) {
+    if (!Number.isFinite(year) || year < MIN_BUILD_YEAR || year > maxYear) {
       return {
         error: "Ange ett rimligt byggår.",
         designation: null,
@@ -971,7 +972,7 @@ export async function updatePropertyPartAction(
   let year_precision: "exact" | "decade" | "original" | null = null;
   let replaced_year: number | null = null;
   const maxYear = new Date().getFullYear();
-  const minYear = 1850;
+  const minYear = MIN_BUILD_YEAR;
 
   if (precisionRaw === "original") {
     const { data: building } = await supabase
@@ -2170,8 +2171,8 @@ export type PropertyBuildingState = {
 function parseBuildYear(raw: string | null): number | null | { error: string } {
   if (raw == null || raw.trim() === "") return null;
   const year = Number.parseInt(raw.trim(), 10);
-  if (!Number.isFinite(year) || year < 1800 || year > 2100) {
-    return { error: "Ange ett giltigt byggår (1800–2100)." };
+  if (!Number.isFinite(year) || year < MIN_BUILD_YEAR || year > 2100) {
+    return { error: `Ange ett giltigt byggår (${MIN_BUILD_YEAR}–2100).` };
   }
   return year;
 }
