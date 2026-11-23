@@ -1,5 +1,7 @@
 import "server-only";
 
+import { CLAUDE_MODEL } from "@/lib/analyse/model";
+
 export async function runClaudeAnalyse(prompt: string): Promise<string> {
   const apiKey = process.env.ANTHROPIC_API_KEY?.trim();
   if (!apiKey) {
@@ -14,8 +16,10 @@ export async function runClaudeAnalyse(prompt: string): Promise<string> {
       "anthropic-version": "2023-06-01",
     },
     body: JSON.stringify({
-      model: "claude-sonnet-4-5",
+      model: CLAUDE_MODEL,
       max_tokens: 8192,
+      // Utan verktyg blir svaret bara text. "disabled" ger 400 på Sonnet 5.5.
+      thinking: { type: "between_tools" },
       messages: [{ role: "user", content: prompt }],
     }),
   });
@@ -30,9 +34,10 @@ export async function runClaudeAnalyse(prompt: string): Promise<string> {
   const data = JSON.parse(rawText) as {
     content?: Array<{ type: string; text?: string }>;
   };
-  const block = data.content?.[0];
-  const text =
-    block?.type === "text" && typeof block.text === "string" ? block.text : "";
+  const text = (data.content ?? [])
+    .filter((block) => block.type === "text" && typeof block.text === "string")
+    .map((block) => block.text)
+    .join("");
   if (text.trim() === "") {
     throw new Error("Tomt svar från Claude");
   }

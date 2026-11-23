@@ -33,9 +33,9 @@ import { createAnalysesSupabaseClient } from "@/lib/supabase/analyses-client";
 export const maxDuration = 300;
 
 /**
- * Höj med 1 varje gång `lib/analyse/claude-prompt.ts` ändras så cache invalideras.
+ * Höj med 1 när prompten eller modellen ändras så cache invalideras.
  */
-const CURRENT_PROMPT_VERSION = 3;
+const CURRENT_PROMPT_VERSION = 4;
 
 const PROPERTY_TYPES = new Set(["Villa", "Kedjehus", "Radhus", "Fritidshus"]);
 
