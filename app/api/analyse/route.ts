@@ -17,14 +17,17 @@ import {
   ERR_ADTEXT_LINK,
   looksLikeListingUrl,
 } from "@/lib/analyse/looks-like-listing-url";
-import { consumeAnalyseRateSlot } from "@/lib/analyse/rate-limit-ip";
 import { MIN_BUILD_YEAR } from "@/lib/build-year";
 import { createAnalysisEmailToken } from "@/lib/analyses/email-token";
 import {
   ANON_ANALYSIS_COOKIE,
   ANON_ANALYSIS_COOKIE_MAX_AGE,
-  FREE_ANALYSES_LIMIT,
+  ANON_ANALYSES_LIMIT,
+  LOGGED_IN_ANALYSES_PER_WEEK,
+  anonAnalysesLimitMessage,
+  weeklyAnalysesLimitMessage,
 } from "@/lib/analyses/limits";
+import { stockholmWeekStart } from "@/lib/analyses/stockholm-week";
 import { getSessionUserFromRequest } from "@/lib/auth/get-session-user";
 import { sendLeadEvent } from "@/lib/meta/capi";
 import { getSiteUrlFromRequest } from "@/lib/site";
@@ -127,17 +130,39 @@ async function ensureAnonSessionId(
   return id;
 }
 
-async function countUserAnalyses(
-  supabase: NonNullable<ReturnType<typeof createAnalysesSupabaseClient>>,
+type AnalysesClient = NonNullable<
+  ReturnType<typeof createAnalysesSupabaseClient>
+>;
+
+/** null when the count query fails, so the caller can refuse the analysis. */
+async function countLoggedInAnalysesThisWeek(
+  supabase: AnalysesClient,
   userId: string,
-): Promise<number> {
+): Promise<number | null> {
   const { count, error } = await supabase
     .from("user_analyses")
     .select("id", { count: "exact", head: true })
-    .eq("user_id", userId);
+    .eq("user_id", userId)
+    .gte("created_at", stockholmWeekStart().toISOString());
   if (error) {
     console.error("[analyse] quota count:", error.message);
-    return 0;
+    return null;
+  }
+  return count ?? 0;
+}
+
+/** null when the count query fails, so the caller can refuse the analysis. */
+async function countAnonAnalyses(
+  supabase: AnalysesClient,
+  anonSessionId: string,
+): Promise<number | null> {
+  const { count, error } = await supabase
+    .from("user_analyses")
+    .select("id", { count: "exact", head: true })
+    .eq("anon_session_id", anonSessionId);
+  if (error) {
+    console.error("[analyse] quota count:", error.message);
+    return null;
   }
   return count ?? 0;
 }
@@ -353,20 +378,37 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const anonSessionId = await ensureAnonSessionId(userId);
+
   if (userId) {
-    const used = await countUserAnalyses(supabase, userId);
-    if (used >= FREE_ANALYSES_LIMIT) {
+    const used = await countLoggedInAnalysesThisWeek(supabase, userId);
+    if (used == null) {
       return NextResponse.json(
-        {
-          ok: false,
-          message: `Du har använt dina ${FREE_ANALYSES_LIMIT} gratisanalyser. Logga in på profilen eller kontakta oss för mer.`,
-        },
+        { ok: false, message: "Kunde inte kontrollera analyskvoten. Försök igen." },
+        { status: 503 },
+      );
+    }
+    if (used >= LOGGED_IN_ANALYSES_PER_WEEK) {
+      return NextResponse.json(
+        { ok: false, message: weeklyAnalysesLimitMessage() },
+        { status: 403 },
+      );
+    }
+  } else if (anonSessionId) {
+    const used = await countAnonAnalyses(supabase, anonSessionId);
+    if (used == null) {
+      return NextResponse.json(
+        { ok: false, message: "Kunde inte kontrollera analyskvoten. Försök igen." },
+        { status: 503 },
+      );
+    }
+    if (used >= ANON_ANALYSES_LIMIT) {
+      return NextResponse.json(
+        { ok: false, message: anonAnalysesLimitMessage() },
         { status: 403 },
       );
     }
   }
-
-  const anonSessionId = await ensureAnonSessionId(userId);
 
   let cachedRow = await lookupCache(supabase, listingDesignation, inputHash);
   let upgradeExistingId: string | null = null;
@@ -396,17 +438,6 @@ export async function POST(request: NextRequest) {
         cached: true,
       });
     }
-  }
-
-  const ip = clientIp(request);
-  if (!consumeAnalyseRateSlot(ip)) {
-    return NextResponse.json(
-      {
-        ok: false,
-        message: "Du har nått max antal analyser för idag. Försök imorgon.",
-      },
-      { status: 429 },
-    );
   }
 
   if (!process.env.ANTHROPIC_API_KEY?.trim()) {

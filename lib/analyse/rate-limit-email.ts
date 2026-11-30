@@ -1,6 +1,5 @@
 /**
  * Enkel in-memory rate limit per IP och kalenderdag (UTC) för analys-mejl.
- * Separat från `rate-limit-ip.ts` så analys- och mejl-räknare inte kopplas ihop.
  * Best-effort i serverless (nollställs vid cold start) – tillräckligt för v1
  * mot uppenbart missbruk av Resend-kvoten.
  */

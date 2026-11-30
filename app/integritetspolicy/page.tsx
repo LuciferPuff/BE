@@ -73,9 +73,9 @@ export default function IntegritetspolicyPage() {
                 tjänsten.
               </li>
               <li>
-                <strong>IP-adress</strong> – används för att begränsa antalet
-                analyser per användare och förhindra missbruk. Sparas inte
-                längre än nödvändigt.
+                <strong>IP-adress</strong> – används för att begränsa
+                e-postutskick, logga analysanrop och förhindra missbruk.
+                Sparas inte längre än nödvändigt.
               </li>
             </ul>
 
