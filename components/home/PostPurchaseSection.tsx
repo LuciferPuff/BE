@@ -18,10 +18,14 @@ export function PostPurchaseSection() {
           en profil för ditt hus och få en tydlig överblick över vad som behöver
           göras – oavsett om du funderar på att köpa eller redan äger.{" "}
           <Link
-            href="/logga-in?next=/profil"
+            href="/logga-in?intent=skapa&next=/profil"
             className="home-post-purchase-accent"
           >
             Skapa profil gratis
+          </Link>{" "}
+          eller{" "}
+          <Link href="/logga-in?next=/profil" className="home-post-purchase-accent">
+            logga in
           </Link>
           .
         </p>

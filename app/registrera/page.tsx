@@ -29,9 +29,11 @@ export default function RegistreraPage() {
         <p className="analyse-landing-intro">
           Vill du ha nyheter och tips om bostadsköp och underhåll? Anmäl dig
           här. Redan redo att komma igång?{" "}
-          <Link href="/logga-in?next=/profil">Skapa din fastighetsprofil</Link>{" "}
-          eller{" "}
-          <Link href="/analys">starta en analys</Link>.
+          <Link href="/logga-in?intent=skapa&next=/profil">
+            Skapa din fastighetsprofil
+          </Link>{" "}
+          eller <Link href="/logga-in?next=/profil">logga in</Link>. Du kan
+          också <Link href="/analys">starta en analys</Link>.
         </p>
         <EarlyAccessEmailForm />
       </div>

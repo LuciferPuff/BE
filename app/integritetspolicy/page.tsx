@@ -74,8 +74,8 @@ export default function IntegritetspolicyPage() {
               </li>
               <li>
                 <strong>IP-adress</strong> – används för att begränsa
+                analyser utan konto till tre per anslutning, begränsa
                 e-postutskick, logga analysanrop och förhindra missbruk.
-                Sparas inte längre än nödvändigt.
               </li>
             </ul>
 
@@ -91,7 +91,10 @@ export default function IntegritetspolicyPage() {
             <ul>
               <li>E-postadresser sparas tills du avregistrerar dig</li>
               <li>Analysdata sparas i upp till 12 månader</li>
-              <li>IP-adresser för rate limiting raderas löpande</li>
+              <li>
+                IP-adresser i analysloggen sparas för att begränsa analyser
+                utan konto. Tillfälliga spärrar för e-post raderas löpande
+              </li>
             </ul>
 
             <h2>Dina rättigheter</h2>

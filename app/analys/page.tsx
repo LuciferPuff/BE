@@ -1,6 +1,9 @@
+import Link from "next/link";
+
 import { AnalyseForm } from "@/components/analyse/AnalyseForm";
 import { SiteFooter } from "@/components/home/SiteFooter";
 import { SiteHeader } from "@/components/home/SiteHeader";
+import { ANON_ANALYSES_LIMIT, anonQuotaNotice } from "@/lib/analyses/limits";
 import { getSiteUrl } from "@/lib/site";
 import { parseUtmFromSearchParams } from "@/lib/utm";
 import type { Metadata } from "next";
@@ -34,10 +37,16 @@ export default async function AnalysPage({
       <div className="home-container analyse-landing-inner">
         <h1 className="analyse-landing-title">Analysera din bostad</h1>
         <p className="analyse-landing-intro">
-          Fyll i uppgifterna nedan så analyserar vi bostaden åt dig – helt gratis
-          under beta.
+          Fyll i uppgifterna nedan så analyserar vi bostaden åt dig. De{" "}
+          {ANON_ANALYSES_LIMIT} första analyserna kan du göra utan konto.
+          Därefter{" "}
+          <Link href="/logga-in?intent=skapa&next=/analys">
+            skapar du en profil
+          </Link>{" "}
+          eller <Link href="/logga-in?next=/analys">loggar in</Link>. Med konto
+          är analyserna obegränsade.
         </p>
-        <AnalyseForm utm={utm} />
+        <AnalyseForm utm={utm} quotaNote={anonQuotaNotice()} />
       </div>
       <SiteFooter />
     </main>

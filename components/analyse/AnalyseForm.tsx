@@ -66,7 +66,13 @@ function parsePriceInput(raw: string): number {
   return digits === "" ? Number.NaN : Number.parseInt(digits, 10);
 }
 
-export function AnalyseForm({ utm }: { utm?: AnalyseUtm }) {
+export function AnalyseForm({
+  utm,
+  quotaNote,
+}: {
+  utm?: AnalyseUtm;
+  quotaNote?: string;
+}) {
   const id = useId();
   const [address, setAddress] = useState("");
   // city kommer från Google Places (postal_town/locality). Sparas i state nu;
@@ -433,6 +439,10 @@ export function AnalyseForm({ utm }: { utm?: AnalyseUtm }) {
             </p>
           )}
         </div>
+
+        {quotaNote != null && quotaNote !== "" && (
+          <p className="analyse-form-help">{quotaNote}</p>
+        )}
 
         <div className="analyse-form-actions">
           <button

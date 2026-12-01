@@ -50,9 +50,17 @@ function AuthNav({ profile }: { profile: SessionProfile | null }) {
   }
 
   return (
-    <Link href="/logga-in?next=/profil" className="home-nav-auth-link">
-      Skapa profil
-    </Link>
+    <span className="home-nav-auth">
+      <Link href="/logga-in?next=/profil" className="home-nav-auth-link">
+        Logga in
+      </Link>
+      <Link
+        href="/logga-in?intent=skapa&next=/profil"
+        className="home-nav-auth-create"
+      >
+        Skapa profil
+      </Link>
+    </span>
   );
 }
 

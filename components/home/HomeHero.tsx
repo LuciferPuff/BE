@@ -14,7 +14,7 @@ export function HomeHero() {
         </p>
         <div className="home-hero-actions">
           <Link
-            href="/logga-in?next=/profil"
+            href="/logga-in?intent=skapa&next=/profil"
             className="home-btn home-btn-primary"
           >
             Skapa fastighetsprofil
@@ -23,6 +23,10 @@ export function HomeHero() {
             Starta analys
           </Link>
         </div>
+        <p className="home-hero-login">
+          Har du redan ett konto?{" "}
+          <Link href="/logga-in?next=/profil">Logga in</Link>
+        </p>
       </div>
     </section>
   );

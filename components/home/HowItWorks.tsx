@@ -45,12 +45,16 @@ export function HowItWorks() {
           <p className="home-how-alt-cta-text">
             Vill du börja med profilen?{" "}
             <Link
-              href="/logga-in?next=/profil"
+              href="/logga-in?intent=skapa&next=/profil"
               className="home-how-alt-cta-link"
             >
               Skapa fastighetsprofil
             </Link>{" "}
-            – eller{" "}
+            eller{" "}
+            <Link href="/logga-in?next=/profil" className="home-how-alt-cta-link">
+              logga in
+            </Link>
+            . Du kan också{" "}
             <Link href="/analys" className="home-how-alt-cta-link">
               starta en analys
             </Link>

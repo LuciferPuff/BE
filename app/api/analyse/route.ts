@@ -23,11 +23,8 @@ import {
   ANON_ANALYSIS_COOKIE,
   ANON_ANALYSIS_COOKIE_MAX_AGE,
   ANON_ANALYSES_LIMIT,
-  LOGGED_IN_ANALYSES_PER_WEEK,
   anonAnalysesLimitMessage,
-  weeklyAnalysesLimitMessage,
 } from "@/lib/analyses/limits";
-import { stockholmWeekStart } from "@/lib/analyses/stockholm-week";
 import { getSessionUserFromRequest } from "@/lib/auth/get-session-user";
 import { sendLeadEvent } from "@/lib/meta/capi";
 import { getSiteUrlFromRequest } from "@/lib/site";
@@ -134,37 +131,34 @@ type AnalysesClient = NonNullable<
   ReturnType<typeof createAnalysesSupabaseClient>
 >;
 
-/** null when the count query fails, so the caller can refuse the analysis. */
-async function countLoggedInAnalysesThisWeek(
+/**
+ * Anonymous analyses from this IP. Rows keep anon_session_id after the
+ * browser later logs in, so creating an account does not free the IP.
+ * null when the count query fails, so the caller can refuse the analysis.
+ */
+async function countAnonAnalysesForIp(
   supabase: AnalysesClient,
-  userId: string,
+  ip: string,
 ): Promise<number | null> {
-  const { count, error } = await supabase
-    .from("user_analyses")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", userId)
-    .gte("created_at", stockholmWeekStart().toISOString());
+  const base = supabase
+    .from("analysis_requests")
+    .select("analysis_id, user_analyses!inner(anon_session_id)")
+    .not("user_analyses.anon_session_id", "is", null)
+    .limit(30);
+  const { data, error } =
+    ip === "unknown"
+      ? await base.is("client_ip", null)
+      : await base.eq("client_ip", ip);
   if (error) {
     console.error("[analyse] quota count:", error.message);
     return null;
   }
-  return count ?? 0;
-}
-
-/** null when the count query fails, so the caller can refuse the analysis. */
-async function countAnonAnalyses(
-  supabase: AnalysesClient,
-  anonSessionId: string,
-): Promise<number | null> {
-  const { count, error } = await supabase
-    .from("user_analyses")
-    .select("id", { count: "exact", head: true })
-    .eq("anon_session_id", anonSessionId);
-  if (error) {
-    console.error("[analyse] quota count:", error.message);
-    return null;
+  const ids = new Set<string>();
+  for (const row of data ?? []) {
+    const id = (row as { analysis_id?: unknown }).analysis_id;
+    if (typeof id === "string") ids.add(id);
   }
-  return count ?? 0;
+  return ids.size;
 }
 
 async function insertUserAnalysis(
@@ -380,22 +374,8 @@ export async function POST(request: NextRequest) {
 
   const anonSessionId = await ensureAnonSessionId(userId);
 
-  if (userId) {
-    const used = await countLoggedInAnalysesThisWeek(supabase, userId);
-    if (used == null) {
-      return NextResponse.json(
-        { ok: false, message: "Kunde inte kontrollera analyskvoten. Försök igen." },
-        { status: 503 },
-      );
-    }
-    if (used >= LOGGED_IN_ANALYSES_PER_WEEK) {
-      return NextResponse.json(
-        { ok: false, message: weeklyAnalysesLimitMessage() },
-        { status: 403 },
-      );
-    }
-  } else if (anonSessionId) {
-    const used = await countAnonAnalyses(supabase, anonSessionId);
+  if (!userId) {
+    const used = await countAnonAnalysesForIp(supabase, clientIp(request));
     if (used == null) {
       return NextResponse.json(
         { ok: false, message: "Kunde inte kontrollera analyskvoten. Försök igen." },

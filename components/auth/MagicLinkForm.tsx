@@ -9,9 +9,14 @@ const CONFIRM_FALLBACK =
 type Props = {
   authError?: boolean;
   nextPath?: string;
+  mode?: "skapa" | "logga-in";
 };
 
-export function MagicLinkForm({ authError = false, nextPath }: Props) {
+export function MagicLinkForm({
+  authError = false,
+  nextPath,
+  mode = "logga-in",
+}: Props) {
   const formId = useId();
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">(
@@ -96,7 +101,11 @@ export function MagicLinkForm({ authError = false, nextPath }: Props) {
           className="analyse-form-submit"
           disabled={status === "loading" || status === "success"}
         >
-          {status === "loading" ? "Skickar…" : "Skicka inloggningslänk"}
+          {status === "loading"
+            ? "Skickar…"
+            : mode === "skapa"
+              ? "Skicka länk och skapa profil"
+              : "Skicka inloggningslänk"}
         </button>
       </div>
       {message !== "" && (
